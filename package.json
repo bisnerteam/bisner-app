@@ -1,0 +1,13 @@
+{
+  "name": "bisner",
+  "version": "8.0.0",
+  "private": true,
+  "description": "BISNER — Copiloto Ejecutivo con IA real (Grupo Gold Life)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

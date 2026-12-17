@@ -1,0 +1,21 @@
+{
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "api/**",
+      "server.js",
+      "README.md",
+      "package.json",
+      "vercel.json"
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(js|css|png|jpg|svg)",
+        "headers": [{ "key": "Cache-Control", "value": "max-age=3600" }]
+      }
+    ]
+  }
+}
