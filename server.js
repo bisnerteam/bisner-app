@@ -11,6 +11,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { handleAIRequest, handleModelsRequest } = require('./api/_lib/ai-core');
+const { handleBonuRequest } = require('./api/_lib/bonu-core');
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -63,6 +64,9 @@ const server = http.createServer((req, res) => {
   }
   if (urlPath === '/api/models' || urlPath.startsWith('/api/models/')) {
     return handleModelsRequest(req, res);
+  }
+  if (urlPath === '/api/bonu' || urlPath.startsWith('/api/bonu/')) {
+    return handleBonuRequest(req, res);
   }
   return serveStatic(req, res);
 });

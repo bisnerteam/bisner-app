@@ -1,6 +1,6 @@
-# BISNER v8 — Copiloto Ejecutivo con IA REAL + PWA (app instalable)
+# BISNER v9 — IA real + PWA + Adjuntos + bonü.com conectado
 
-App web lista para **GitHub + Vercel + Firebase**, con IA de verdad (vía Groq, gratis) y **instalable como app en tu celular** (PWA): ícono propio, pantalla completa, se abre sin escribir la dirección.
+App web lista para **GitHub + Vercel + Firebase**, con IA de verdad (vía Groq, gratis), **instalable como app en tu celular** (PWA), **subida de imágenes y archivos al chat**, **recuadro grande para escribir y corregir tus prompts** y **conexión real al catálogo de bonü.com**.
 
 La IA ahora sí piensa: entiende lo que le pides en español natural, conversa contigo, y ejecuta acciones reales en la app (crear campañas, facturas, videos, estrategias, autopiloto, etc.).
 
@@ -23,6 +23,14 @@ La IA ahora sí piensa: entiende lo que le pides en español natural, conversa c
 - Para pasar tus clientes/facturas de la laptop al celular: **Ajustes → Exportar respaldo** (descarga un archivo .json) → mándatelo por WhatsApp o correo → en el celular **Ajustes → Importar respaldo**.
 
 En la laptop también puedes instalarla: en Chrome/Edge aparece un ícono de instalación ⊕ junto a la barra de direcciones.
+
+---
+
+## 0.5 Novedades de la v9
+
+- **Recuadro grande para escribir (multi-línea):** el campo donde escribes tus instrucciones ahora es un recuadro de varias líneas. Ves todo lo que escribes, puedes corregirlo, y envías con **Enter** (Shift+Enter da salto de línea). Lo que dictas también queda en un recuadro editable: corrige la transcripción antes de dar "Procesar".
+- **Adjuntar imágenes y archivos (📎):** junto al botón de enviar hay un botón de clip. Acepta hasta 5 adjuntos por mensaje: imágenes (JPG/PNG/WebP — la IA las VE con modelos de visión) y archivos de texto (.txt, .csv, .json, .md). PDF/Word aún no se leen: pásalos a .txt o mándalos como imagen.
+- **bonü.com conectado de verdad:** nueva pestaña **bonü.com** que lee el catálogo real de la tienda (productos, precios, descuentos, imágenes, stock). Botones por producto: "✨ Publicación IA" (post listo para redes con los datos reales, sin inventar nada) e "📥 A mis productos" (lo mete a BISNER para campañas/autopiloto). El catálogo se cachea 4 horas en tu aparato para no gastar la cuota de Firebase de la tienda.
 
 ---
 
@@ -92,7 +100,9 @@ En Firebase (solo hosting estático) la IA se conecta con la **key pegada en Aju
 | `icons/` | Íconos de la app (celular, laptop, favoritos) |
 | `api/ai.js` | Función serverless de IA (para Vercel) |
 | `api/models.js` | Proxy de /models de Groq (lista modelos de tu cuenta) |
-| `api/_lib/ai-core.js` | Núcleo compartido de IA |
+| `api/bonu.js` | Conector serverless del catálogo de bonü.com (Vercel) |
+| `api/_lib/ai-core.js` | Núcleo compartido de IA (texto + imágenes/visión) |
+| `api/_lib/bonu-core.js` | Lee productos reales de bonü.com (Firestore REST) |
 | `server.js` | Servidor local de desarrollo (`npm start`) |
 | `logo-bisner.png` | Logotipo |
 | `firebase.json` | Configuración de Firebase Hosting |

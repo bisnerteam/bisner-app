@@ -146,16 +146,30 @@
 
   .transcript { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
   .transcript-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
-  .transcript-text { font-size: 16px; }
+  .transcript-text { font-size: 16px; width: 100%; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: inherit; padding: 10px 12px; resize: vertical; min-height: 64px; line-height: 1.5; }
+  .transcript-text:focus { outline: none; border-color: rgba(16, 185, 129, 0.6); }
 
   .voice-dock { position: fixed; bottom: 0; left: 0; right: 0; z-index: 40; padding-bottom: env(safe-area-inset-bottom, 0); background: linear-gradient(to top, var(--bg) 0%, rgba(10, 14, 20, 0.95) 70%, rgba(10, 14, 20, 0) 100%); padding-top: 24px; }
   [data-theme="light"] .voice-dock { background: linear-gradient(to top, var(--bg) 0%, rgba(249,250,251,0.95) 70%, rgba(249,250,251,0) 100%); }
   .dock-inner { max-width: 720px; margin: 0 auto; padding: 0 16px 24px; }
   .text-form { display: flex; gap: 8px; margin-bottom: 16px; }
-  .text-input { flex: 1; padding: 12px 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: inherit; font-size: 14px; }
-  .text-input:focus { outline: none; border-color: rgba(16, 185, 129, 0.6); }
+  /* Composer multi-línea: ver y corregir antes de enviar */
+  .composer-box { flex: 1; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; transition: border-color 0.2s; }
+  .composer-box:focus-within { border-color: rgba(16, 185, 129, 0.6); }
+  .text-input { width: 100%; min-height: 88px; max-height: 220px; resize: none; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: 14px; line-height: 1.5; padding: 2px 4px; }
+  .text-input:focus { outline: none; }
   .text-input::placeholder { color: var(--muted); }
-  .send-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--orange); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color 0.2s; }
+  .composer-actions { display: flex; align-items: center; gap: 8px; }
+  .attach-btn { width: 38px; height: 38px; border-radius: 50%; background: transparent; border: 1px dashed var(--border); color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+  .attach-btn:hover { border-color: rgba(16, 185, 129, 0.6); color: var(--green); }
+  .composer-hint { flex: 1; font-size: 10px; color: var(--muted); text-align: right; }
+  .attach-preview { display: flex; flex-wrap: wrap; gap: 6px; }
+  .attach-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 4px 8px; font-size: 11px; color: var(--text); max-width: 200px; }
+  .attach-chip img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; }
+  .attach-chip .chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+  .attach-chip .chip-x { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 2px; line-height: 1; }
+  .attach-chip .chip-x:hover { color: var(--danger); }
+  .send-btn { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--border); color: var(--orange); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color 0.2s; flex-shrink: 0; }
   .send-btn:hover:not(:disabled) { border-color: rgba(249, 115, 22, 0.4); }
   .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -697,6 +711,7 @@
         <button class="tab" data-tab="videos" onclick="switchTab('videos')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>Videos</button>
         <button class="tab" data-tab="integrations" onclick="switchTab('integrations')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 109 20v-1.26A8 8 0 0018 10z"/><path d="M10 9V7a2 2 0 012-2h1"/><circle cx="14" cy="14" r="2"/></svg>Integraciones</button>
         <button class="tab" data-tab="my-marketplaces" onclick="switchTab('my-marketplaces')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>Mis Marketplaces</button>
+        <button class="tab" data-tab="bonu" onclick="switchTab('bonu')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>bonü.com</button>
         <button class="tab" data-tab="agents" onclick="switchTab('agents')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Agentes IA</button>
         <button class="tab" data-tab="fb-groups" onclick="switchTab('fb-groups')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>FB Groups</button>
         <button class="tab" data-tab="calculator" onclick="switchTab('calculator')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="8" y2="18"/><line x1="12" y1="18" x2="12" y2="18"/></svg>Calculadora</button>
@@ -727,7 +742,7 @@
     <section id="transcript-section" class="hidden">
       <div class="transcript">
         <div class="transcript-label" id="transcript-label">Escuchando…</div>
-        <div class="transcript-text" id="transcript-text"></div>
+        <textarea class="transcript-text" id="transcript-text" rows="3" placeholder="Lo que dicte aparecerá aquí. Puedes corregirlo antes de procesar."></textarea>
         <div class="mt-4" id="transcript-actions" style="display: flex; gap: 8px;">
           <button class="btn btn-green" onclick="processTranscript()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Procesar</button>
           <button class="btn btn-ghost" onclick="clearTranscript()">Limpiar</button>
@@ -743,9 +758,17 @@
 <div class="voice-dock">
   <div class="dock-inner">
     <form class="text-form" onsubmit="submitText(event)">
-      <input type="text" id="text-input" class="text-input" placeholder="Escribe o habla tu instrucción…" />
-      <button type="submit" id="send-btn" class="send-btn" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      <div class="composer-box">
+        <div class="attach-preview hidden" id="attach-preview"></div>
+        <textarea id="text-input" class="text-input" rows="3" placeholder="Escribe tu instrucción y revísala antes de enviar…&#10;Enter envía · Shift+Enter da salto de línea"></textarea>
+        <div class="composer-actions">
+          <button type="button" class="attach-btn" title="Adjuntar imagen o archivo" aria-label="Adjuntar imagen o archivo" onclick="document.getElementById('chat-file-input').click()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg></button>
+          <span class="composer-hint">Enter envía · Shift+Enter salto de línea</span>
+          <button type="submit" id="send-btn" class="send-btn" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+        </div>
+      </div>
     </form>
+    <input type="file" id="chat-file-input" accept="image/*,.txt,.md,.csv,.json,.log" multiple style="display:none" onchange="handleChatFiles(event)" />
     <div class="mic-wrapper">
       <div style="position: relative;">
         <span class="pulse-ring hidden" id="pulse-1"></span>
@@ -869,18 +892,80 @@ function initSpeech() {
   if (!SR) return null;
   const rec = new SR();
   rec.lang = 'es-MX'; rec.continuous = true; rec.interimResults = true;
-  rec.onresult = (event) => { let f = '', i = ''; for (let k = event.resultIndex; k < event.results.length; k++) { const r = event.results[k]; if (r.isFinal) f += r[0].transcript; else i += r[0].transcript; } if (f) transcript = (transcript ? transcript + ' ' : '') + f.trim(); document.getElementById('transcript-text').textContent = transcript + (i ? ' ' + i : ''); };
+  rec.onresult = (event) => { let f = '', i = ''; for (let k = event.resultIndex; k < event.results.length; k++) { const r = event.results[k]; if (r.isFinal) f += r[0].transcript; else i += r[0].transcript; } if (f) transcript = (transcript ? transcript + ' ' : '') + f.trim(); const tt = document.getElementById('transcript-text'); if (tt) tt.value = (transcript ? transcript + ' ' : '') + i; };
   rec.onerror = (e) => { if (e.error !== 'no-speech') stopListening(); };
   rec.onend = () => { if (listening) { try { rec.start(); } catch {} } };
   return rec;
 }
 function toggleMic() { if (!recognition) { recognition = initSpeech(); if (!recognition) { showError('Tu navegador no soporta Web Speech API. Usa Chrome/Edge o el campo de texto.'); return; } } if (listening) stopListening(); else startListening(); }
-function startListening() { transcript = ''; document.getElementById('transcript-text').textContent = ''; document.getElementById('transcript-section').classList.remove('hidden'); document.getElementById('transcript-label').textContent = 'Escuchando…'; document.getElementById('transcript-actions').style.display = 'flex'; document.getElementById('agent-result').innerHTML = ''; listening = true; document.getElementById('mic-btn').classList.add('listening'); document.getElementById('mic-icon').classList.add('hidden'); document.getElementById('bars').classList.remove('hidden'); for (let i = 1; i <= 3; i++) document.getElementById('pulse-' + i).classList.remove('hidden'); document.getElementById('mic-hint').textContent = 'Toca para detener'; try { recognition.start(); } catch {} }
+function startListening() { transcript = ''; const tt = document.getElementById('transcript-text'); if (tt) tt.value = ''; document.getElementById('transcript-section').classList.remove('hidden'); document.getElementById('transcript-label').textContent = 'Escuchando… (puedes corregir el texto antes de procesar)'; document.getElementById('transcript-actions').style.display = 'flex'; document.getElementById('agent-result').innerHTML = ''; listening = true; document.getElementById('mic-btn').classList.add('listening'); document.getElementById('mic-icon').classList.add('hidden'); document.getElementById('bars').classList.remove('hidden'); for (let i = 1; i <= 3; i++) document.getElementById('pulse-' + i).classList.remove('hidden'); document.getElementById('mic-hint').textContent = 'Toca para detener'; try { recognition.start(); } catch {} }
 function stopListening() { listening = false; document.getElementById('mic-btn').classList.remove('listening'); document.getElementById('mic-icon').classList.remove('hidden'); document.getElementById('bars').classList.add('hidden'); for (let i = 1; i <= 3; i++) document.getElementById('pulse-' + i).classList.add('hidden'); document.getElementById('mic-hint').textContent = 'Toca y habla'; try { recognition.stop(); } catch {} }
-function processTranscript() { if (!transcript) return; stopListening(); document.getElementById('transcript-label').textContent = 'Tu instrucción'; document.getElementById('transcript-actions').style.display = 'none'; runCommand(transcript); }
-function clearTranscript() { transcript = ''; document.getElementById('transcript-text').textContent = ''; document.getElementById('transcript-section').classList.add('hidden'); }
-function submitText(e) { e.preventDefault(); const input = document.getElementById('text-input'); const t = input.value.trim(); if (!t) return; input.value = ''; document.getElementById('send-btn').disabled = true; runCommand(t); }
-document.getElementById('text-input').addEventListener('input', (e) => { document.getElementById('send-btn').disabled = !e.target.value.trim() || listening; });
+function processTranscript() { const tt = document.getElementById('transcript-text'); const t = ((tt && tt.value) || transcript || '').trim(); if (!t) return; stopListening(); document.getElementById('transcript-label').textContent = 'Tu instrucción'; document.getElementById('transcript-actions').style.display = 'none'; runCommand(t); }
+function clearTranscript() { transcript = ''; const tt = document.getElementById('transcript-text'); if (tt) tt.value = ''; document.getElementById('transcript-section').classList.add('hidden'); }
+function submitText(e) { e.preventDefault(); const input = document.getElementById('text-input'); const t = input.value.trim(); if (!t && !pendingAtts.length) return; const atts = pendingAtts.slice(); input.value = ''; clearAttachments(); autoGrow(input); document.getElementById('send-btn').disabled = true; const fallback = atts.some(a => a.kind === 'image') ? 'Analiza la imagen adjunta y dime cómo usarla para vender más.' : 'Analiza el archivo adjunto y dame un resumen con acciones concretas.'; runCommand(t || fallback, atts); }
+document.getElementById('text-input').addEventListener('input', (e) => { updateSendState(); autoGrow(e.target); });
+document.getElementById('text-input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!document.getElementById('send-btn').disabled) submitText(new Event('submit')); } });
+function autoGrow(el) { el.style.height = 'auto'; el.style.height = Math.min(220, Math.max(88, el.scrollHeight)) + 'px'; }
+function updateSendState() { const input = document.getElementById('text-input'); document.getElementById('send-btn').disabled = (!(input.value.trim() || pendingAtts.length)) || listening; }
+
+// ===== Adjuntos: imágenes y archivos para el chat =====
+var pendingAtts = [];
+function handleChatFiles(ev) {
+  const files = Array.from(ev.target.files || []);
+  ev.target.value = '';
+  if (!files.length) return;
+  if (pendingAtts.length + files.length > 5) { alert('Máximo 5 adjuntos por mensaje.'); return; }
+  let todo = 0;
+  files.forEach(function (file) {
+    if (/^image\//.test(file.type)) {
+      todo++;
+      downscaleImage(file, 1024, 0.82).then(function (dataUrl) { pendingAtts.push({ kind: 'image', name: file.name, dataUrl: dataUrl }); fin(); }).catch(function () { fin(); });
+    } else if (/\.(txt|md|csv|json|log)$/i.test(file.name) || /^text\//.test(file.type)) {
+      todo++;
+      const rd = new FileReader();
+      rd.onload = function () { let c = String(rd.result || ''); if (c.length > 9000) c = c.slice(0, 9000) + '\n[…archivo truncado…]'; pendingAtts.push({ kind: 'file', name: file.name, content: c }); fin(); };
+      rd.onerror = function () { fin(); };
+      rd.readAsText(file);
+    } else {
+      alert('"' + file.name + '" no es compatible todavía. Usa imágenes (JPG/PNG/WebP) o archivos de texto (.txt, .csv, .json, .md). PDFs y Word aún no se leen: puedes pasarlos a .txt o tomarles captura.');
+    }
+  });
+  function fin() { todo--; if (todo <= 0) renderAttachPreview(); }
+}
+function downscaleImage(file, maxSide, quality) {
+  return new Promise(function (resolve, reject) {
+    const rd = new FileReader();
+    rd.onload = function () {
+      const img = new Image();
+      img.onload = function () {
+        try {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/jpeg', quality));
+        } catch (e2) { reject(e2); }
+      };
+      img.onerror = reject;
+      img.src = String(rd.result);
+    };
+    rd.onerror = reject;
+    rd.readAsDataURL(file);
+  });
+}
+function escHTMLSafe(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function renderAttachPreview() {
+  const box = document.getElementById('attach-preview');
+  if (!box) return;
+  if (!pendingAtts.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  box.innerHTML = pendingAtts.map(function (a, i) {
+    const inner = a.kind === 'image' ? '<img src="' + a.dataUrl + '" alt="adjunto" />' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+    return '<span class="attach-chip">' + inner + '<span class="chip-name">' + escHTMLSafe(a.name) + '</span><button type="button" class="chip-x" onclick="removeAttach(' + i + ')" aria-label="Quitar adjunto">×</button></span>';
+  }).join('');
+}
+window.removeAttach = function (i) { pendingAtts.splice(i, 1); renderAttachPreview(); updateSendState(); };
+function clearAttachments() { pendingAtts = []; renderAttachPreview(); }
 
 // ===== URL Importer =====
 // Lista de proxies CORS con fallback en orden
@@ -1977,8 +2062,183 @@ function renderTab(tab) {
   if (tab === 'calculator') { el.innerHTML = renderCalculatorTab(); }
   if (tab === 'sisters') { el.innerHTML = renderSistersTab(); }
   if (tab === 'vault') { el.innerHTML = renderVaultTab(); }
+  if (tab === 'bonu') { el.innerHTML = renderBonuTab(); bonuRenderProducts(); }
   if (tab === 'strategies') { el.innerHTML = `<div class="section-title">8 plantillas probadas para vender más rápido</div><div class="list">${STRATEGY_TEMPLATES.map(strategyCard).join('')}</div>`; }
 }
+
+// ================= bonü.com — catálogo real =================
+function bonuCache() { try { return JSON.parse(localStorage.getItem('bisner_bonu_cache') || 'null'); } catch (e) { return null; } }
+function bonuSaveCache(c) { try { localStorage.setItem('bisner_bonu_cache', JSON.stringify(c)); } catch (e) {} }
+function timeAgo(ts) { if (!ts) return 'nunca'; const m = Math.round((Date.now() - ts) / 60000); if (m < 1) return 'ahora'; if (m < 60) return 'hace ' + m + ' min'; const h = Math.round(m / 60); return 'hace ' + h + (h === 1 ? ' hora' : ' horas'); }
+
+function renderBonuTab() {
+  const c = bonuCache();
+  let html = '<div class="card">' +
+    '<div class="section-title">Mi tienda bonü.com</div>' +
+    '<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;">Conectado de verdad al catálogo de <strong>bonü.com — Global Marketplace Enterprise</strong>. Los productos se leen en vivo de la tienda y se guardan 4 horas en tu aparato para no gastar la cuota de Firebase.</div>';
+  if (c && c.products && c.products.length) {
+    html += '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">' +
+      '<span style="font-size:12px;color:var(--green-bright);font-weight:600;">✓ ' + c.products.length + ' productos reales · actualizado ' + timeAgo(c.ts) + '</span>' +
+      '<button class="btn btn-ghost" style="font-size:11px;padding:6px 12px;" onclick="bonuConnect(true)">↻ Actualizar</button></div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">' +
+      '<input id="bonu-search" type="text" placeholder="Buscar producto…" style="flex:1;min-width:140px;padding:8px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-size:12px;" oninput="bonuRenderProducts()" />' +
+      '<select id="bonu-cat" style="padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--text);font-size:12px;" onchange="bonuRenderProducts()"><option value="">Todas las categorías</option>' +
+      (c.categories || []).map(function (x) { return '<option value="' + escHTMLSafe(x.name) + '">' + escHTMLSafe(x.name) + ' (' + x.n + ')</option>'; }).join('') +
+      '</select></div>' +
+      '<div id="bonu-products"></div>';
+  } else {
+    html += '<button class="btn btn-green" style="width:100%;padding:14px;font-size:14px;" onclick="bonuConnect()">🔗 Conectar con bonü.com</button>' +
+      '<div id="bonu-status" style="margin-top:10px;"></div>' +
+      '<div style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5;">La primera conexión descarga hasta 150 productos reales (nombre, precio, descuento, imágenes) y se guardan 4 horas. Después solo se actualiza cuando tú le das a Actualizar, para no gastar la cuota de la tienda.</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+async function bonuFetchCatalog(max) {
+  // 1º: backend propio (/api/bonu en Vercel o server.js). Si no existe:
+  // 2º: Firestore REST directo (Google permite CORS de lectura con la llave web pública de bonü).
+  try {
+    const r = await fetch('/api/bonu?max=' + (max || 150));
+    const d = await r.json().catch(function () { return {}; });
+    if (r.ok && d.ok && Array.isArray(d.products)) return d;
+    if (r.ok && !d.ok) throw new Error(d.error || 'Error del conector');
+  } catch (e) { if (/Error del conector/.test(String(e.message))) throw e; }
+  // Respaldo directo
+  const KEY = 'AIzaSyDtD_yOJgAJ5LvsIU-0zB5gEBiVJWsq7bE';
+  const BASE = 'https://firestore.googleapis.com/v1/projects/bonumktp/databases/(default)/documents/productos';
+  const flat = function (v) {
+    if (!v) return null;
+    if (v.stringValue !== undefined) return v.stringValue;
+    if (v.doubleValue !== undefined) return Number(v.doubleValue);
+    if (v.integerValue !== undefined) return Number(v.integerValue);
+    if (v.booleanValue !== undefined) return v.booleanValue;
+    if (v.timestampValue !== undefined) return v.timestampValue;
+    if (v.arrayValue) return (v.arrayValue.values || []).map(flat).filter(function (x) { return x !== null && x !== ''; });
+    return null;
+  };
+  const map = function (doc) {
+    const f = doc.fields || {}, g = function (k) { return flat(f[k]); };
+    return { id: String(doc.name || '').split('/').pop(), nombre: g('nombre') || '', descripcion: g('descripcion') || '', precioFinal: Number(g('precioFinal')) || 0, precioOriginal: Number(g('precioOriginal')) || 0, descuento: g('descuento') || '', categoria: g('categoria') || 'General', imagenes: (g('imagenes') || []).filter(function (u) { return typeof u === 'string' && /^https?:/.test(u); }), stock: g('stock') || '', sku: g('sku') || '', regalo: g('regalo') === true, envioGratis: g('envioGratis') === true, pctBonuGift: g('pctBonuGift') || '', cashbackPromo: g('cashbackPromo') || '', proveedor: g('proveedor') || 'Bonü', fechaAgregado: g('fechaAgregado') || '' };
+  };
+  const cats = {};
+  const products = [];
+  let pageToken = null, guard = 0;
+  do {
+    const r2 = await fetch(BASE + '?key=' + KEY + '&pageSize=150&orderBy=fechaAgregado%20desc' + (pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''));
+    if (!r2.ok) {
+      if (r2.status === 429) throw new Error('La cuota diaria de Firebase de bonü.com se agotó por ahora (error 429). Espera unas horas e intenta de nuevo con "↻ Actualizar".');
+      throw new Error('No se pudo leer el catálogo de bonü.com (Firestore HTTP ' + r2.status + '). Revisa tu internet e intenta de nuevo.');
+    }
+    const j2 = await r2.json();
+    (j2.documents || []).forEach(function (doc) { const p = map(doc); if (p.nombre) { products.push(p); if (p.categoria) cats[p.categoria] = (cats[p.categoria] || 0) + 1; } });
+    pageToken = j2.nextPageToken || null; guard++;
+  } while (pageToken && products.length < (max || 150) && guard < 8);
+  return { ok: true, products: products.slice(0, max || 150), categories: Object.keys(cats).sort().map(function (c2) { return { name: c2, n: cats[c2] }; }) };
+}
+
+async function bonuConnect(force) {
+  const c0 = bonuCache();
+  if (!force && c0 && c0.products && c0.products.length && (Date.now() - (c0.ts || 0) < 4 * 60 * 60 * 1000)) { bonuRenderProducts(); return; }
+  const status = document.getElementById('bonu-status');
+  if (status) status.innerHTML = '<div style="padding:10px;background:var(--surface-2);border-radius:8px;font-size:12px;color:var(--muted);">🔗 Leyendo el catálogo real de bonü.com… (puede tardar unos segundos)</div>';
+  try {
+    const d = await bonuFetchCatalog(150);
+    bonuSaveCache({ ts: Date.now(), products: d.products, categories: d.categories || [] });
+    renderTab('bonu');
+    bonuRenderProducts();
+  } catch (e) {
+    if (status) status.innerHTML = '<div style="padding:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;font-size:12px;color:var(--danger);">No se pudo conectar: ' + escHTMLSafe(String(e.message || 'error')) + '</div>';
+  }
+}
+
+function bonuRenderProducts() {
+  const c = bonuCache();
+  if (!c || !c.products || !c.products.length) return;
+  const box = document.getElementById('bonu-products');
+  if (!box) return;
+  const qEl = document.getElementById('bonu-search');
+  const catEl = document.getElementById('bonu-cat');
+  const q = qEl ? qEl.value.toLowerCase() : '';
+  const cat = catEl ? catEl.value : '';
+  const withIdx = c.products.map(function (p, i) { p._i = i; return p; });
+  const list = withIdx.filter(function (p) {
+    if (cat && p.categoria !== cat) return false;
+    if (q && (p.nombre + ' ' + p.descripcion + ' ' + p.sku).toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  });
+  if (!list.length) { box.innerHTML = '<div class="empty">Sin resultados para tu búsqueda.</div>'; return; }
+  box.innerHTML = '<div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Mostrando ' + list.length + ' de ' + c.products.length + ' productos</div><div class="list">' + list.map(bonuProductCard).join('') + '</div>';
+}
+
+function bonuProductCard(p) {
+  const img = p.imagenes[0] || '';
+  const hasOff = p.precioOriginal > p.precioFinal && p.precioOriginal > 0;
+  const off = hasOff ? Math.round((1 - p.precioFinal / p.precioOriginal) * 100) : 0;
+  return '<div class="card" style="padding:12px;margin-bottom:10px;">' +
+    '<div style="display:flex;gap:10px;">' +
+    (img ? '<a href="' + escHTMLSafe(img) + '" target="_blank" rel="noopener"><img src="' + escHTMLSafe(img) + '" alt="' + escHTMLSafe(p.nombre) + '" style="width:72px;height:72px;object-fit:cover;border-radius:10px;flex-shrink:0;" loading="lazy" onerror="this.style.display=\'none\'" /></a>' : '') +
+    '<div style="flex:1;min-width:0;">' +
+    '<div style="font-size:13px;font-weight:600;color:var(--text);line-height:1.35;">' + escHTMLSafe(p.nombre) + '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center;">' +
+    '<span style="font-family:Sora,sans-serif;font-weight:700;color:var(--green-bright);font-size:14px;">$' + (p.precioFinal || 0).toFixed(2) + ' MXN</span>' +
+    (hasOff ? '<span style="font-size:11px;color:var(--muted);text-decoration:line-through;">$' + p.precioOriginal.toFixed(2) + '</span><span style="font-size:10px;background:rgba(239,68,68,0.15);color:var(--danger);padding:2px 6px;border-radius:6px;font-weight:700;">-' + off + '%</span>' : '') +
+    (p.envioGratis ? '<span style="font-size:10px;background:rgba(16,185,129,0.15);color:var(--green-bright);padding:2px 6px;border-radius:6px;">Envío gratis</span>' : '') +
+    (p.pctBonuGift ? '<span style="font-size:10px;background:rgba(249,115,22,0.15);color:var(--orange-bright);padding:2px 6px;border-radius:6px;">' + escHTMLSafe(String(p.pctBonuGift)) + '% BonüGift</span>' : '') +
+    '</div>' +
+    '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + escHTMLSafe(p.categoria) + (p.sku ? ' · SKU ' + escHTMLSafe(p.sku) : '') + (p.stock ? ' · stock ' + escHTMLSafe(String(p.stock)) : '') + '</div>' +
+    '</div></div>' +
+    '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">' +
+    '<button class="btn btn-green" style="flex:1;font-size:11px;min-width:130px;" onclick="bonuCreatePost(' + p._i + ')">✨ Publicación IA</button>' +
+    '<button class="btn btn-blue" style="flex:1;font-size:11px;min-width:110px;" onclick="bonuImportProduct(' + p._i + ')">📥 A mis productos</button>' +
+    '</div>' +
+    '<div id="bonu-post-' + p._i + '" style="margin-top:8px;"></div>' +
+    '</div>';
+}
+
+async function bonuCreatePost(i) {
+  const c = bonuCache();
+  if (!c || !c.products || !c.products[i]) return;
+  const p = c.products[i];
+  const box = document.getElementById('bonu-post-' + i);
+  if (!box) return;
+  if (typeof isConfigured === 'function' && !isConfigured()) {
+    box.innerHTML = '<div style="padding:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:8px;font-size:12px;color:var(--warning);">Conecta tu IA real en Ajustes (engrane) para que BISNER escriba la publicación con los datos reales del producto.</div>';
+    return;
+  }
+  box.innerHTML = '<div style="padding:10px;background:var(--surface-2);border-radius:8px;font-size:12px;color:var(--muted);">✍️ BISNER está escribiendo la publicación con los datos reales del producto…</div>';
+  const prompt = 'Crea una publicación lista para publicar en Instagram y Facebook de este producto REAL de mi tienda bonü.com. NO inventes datos: usa exactamente estos. Nombre: ' + p.nombre + '. Precio final: ' + (p.precioFinal || 0).toFixed(2) + ' MXN' + (p.precioOriginal > p.precioFinal ? ' (precio normal ' + p.precioOriginal.toFixed(2) + ' MXN)' : '') + (p.descuento ? '. Descuento vigente: ' + p.descuento + '%' : '') + (p.envioGratis ? '. ENVÍO GRATIS' : '') + (p.pctBonuGift ? '. Ofrece ' + p.pctBonuGift + '% en BonüGift' : '') + (p.cashbackPromo ? '. Cashback ' + p.cashbackPromo + '%' : '') + '. Categoría: ' + p.categoria + '. SKU: ' + (p.sku || 'N/A') + '. Descripción oficial: ' + (p.descripcion || 'sin descripción') + '.\n\nDevuelve EXACTAMENTE este formato:\nPOST: (texto del post con gancho de venta, emojis, precio, y llamado a comprar en bonü.com, máximo 480 caracteres)\nHASHTAGS: (8 hashtags separados por espacio)\nWHATSAPP: (versión corta de 2 líneas para estado de WhatsApp)';
+  try {
+    const data = await askAI(prompt);
+    const reply = data.reply || 'Listo.';
+    box.innerHTML = '<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;">' +
+      '<div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;">Publicación con datos reales del producto' + (data.model_used ? ' · ' + escHTMLSafe(data.model_used) : '') + '</div>' +
+      '<div style="font-size:13px;line-height:1.6;white-space:pre-wrap;color:var(--text);">' + escHTMLSafe(reply) + '</div>' +
+      '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">' +
+      '<button class="btn btn-green" style="flex:1;font-size:11px;" onclick="copyToClipboard(bonuPostText(' + i + '))">📋 Copiar todo</button>' +
+      '<button class="btn btn-ghost" style="font-size:11px;" onclick="bonuCreatePost(' + i + ')">↻ Regenerar</button>' +
+      '</div></div>';
+    if (!window.__bonuPostCache) window.__bonuPostCache = {};
+    window.__bonuPostCache[i] = reply;
+  } catch (e) {
+    box.innerHTML = '<div style="padding:10px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;font-size:12px;color:var(--danger);">La IA no respondió: ' + escHTMLSafe(String(e.message || 'error')) + '</div>';
+  }
+}
+function bonuPostText(i) { return (window.__bonuPostCache && window.__bonuPostCache[i]) || ''; }
+function bonuImportProduct(i) {
+  const c = bonuCache();
+  if (!c || !c.products || !c.products[i]) return;
+  const p = c.products[i];
+  state.products.unshift({ id: 'p' + Math.random().toString(36).slice(2, 8), title: p.nombre, description: p.descripcion || '', price: p.precioFinal || 0, currency: 'MXN', image: p.imagenes[0] || '', sourceUrl: 'https://xn--bon-joa.com', source: 'bonü.com', importedAt: new Date().toISOString(), palette: null });
+  saveState();
+  updateMetrics();
+  alert('"' + p.nombre.slice(0, 50) + '" agregado a tus Productos. Ya puedes crearle campañas, videos y autopiloto desde la pestaña Productos.');
+}
+window.bonuConnect = bonuConnect;
+window.bonuRenderProducts = bonuRenderProducts;
+window.bonuCreatePost = bonuCreatePost;
+window.bonuPostText = bonuPostText;
+window.bonuImportProduct = bonuImportProduct;
 
 function renderProductsTab() {
   let html = '';
@@ -3723,7 +3983,7 @@ updateMetrics();
 renderTab('today');
 document.getElementById('send-btn').disabled = true;
 if (!localStorage.getItem('bisner_tutorial_seen')) setTimeout(openTutorial, 600);
-document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); toggleMic(); } if (e.key === '/' && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); document.getElementById('text-input').focus(); } });
+document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); toggleMic(); } if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); document.getElementById('text-input').focus(); } });
 </script>
 
 <script>
@@ -3971,23 +4231,46 @@ document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.
     return groqChat(key, model, payload);
   }
 
+  var VISION_MODELS = ['meta-llama/llama-4-scout-17b-16e-instruct', 'meta-llama/llama-4-maverick-17b-128e-instruct'];
+  var VISION_ERR_RE = /image|vision|multimodal|does not support|not support|unsupported|image_url|content part/i;
+  async function findVisionModel(key) {
+    if (findVisionModel._cache) return findVisionModel._cache;
+    var saved = null;
+    try { saved = localStorage.getItem('bisner_ai_vision_model'); } catch (e0) {}
+    if (saved) { findVisionModel._cache = saved; return saved; }
+    for (var i = 0; i < VISION_MODELS.length; i++) {
+      var t = await probeModel(key, VISION_MODELS[i]);
+      if (t.ok) { findVisionModel._cache = VISION_MODELS[i]; try { localStorage.setItem('bisner_ai_vision_model', VISION_MODELS[i]); } catch (e1) {} return VISION_MODELS[i]; }
+    }
+    return null;
+  }
+
   async function groqChat(key, model, payload, retried) {
+    var msgs = (payload.messages || []).map(function (m) { return m; });
+    var hasImg = msgs.some(function (m) { return Array.isArray(m.content) && m.content.some(function (p) { return p.type === 'image_url'; }); });
+    var body = {
+      model: model,
+      messages: [{ role: 'system', content: payload.system }].concat(msgs),
+      temperature: 0.7,
+      max_tokens: 2048
+    };
+    if (!hasImg) body.response_format = { type: 'json_object' }; // los de visión responden texto libre
     var r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-      body: JSON.stringify({
-        model: model,
-        messages: [{ role: 'system', content: payload.system }].concat(payload.messages || []),
-        temperature: 0.7,
-        max_tokens: 2048,
-        response_format: { type: 'json_object' }
-      })
+      body: JSON.stringify(body)
     });
     var d = await r.json().catch(function () { return {}; });
     if (!r.ok) {
       var msg = (d.error && d.error.message) || ('HTTP ' + r.status);
       if (r.status === 401 || (r.status === 403 && AUTH_MSG_RE.test(msg))) throw new Error('Tu API key de Groq no es válida. Revísala en Ajustes (engrane).');
       if (r.status === 429) throw new Error('Llegaste al límite gratuito de Groq por ahora. Espera unos minutos e intenta de nuevo.');
+      if (hasImg && !retried && VISION_ERR_RE.test(msg)) {
+        // El modelo elegido no ve imágenes -> buscar uno que sí y reintentar
+        var v = await findVisionModel(key);
+        if (v && v !== model) return groqChat(key, v, payload, true);
+        throw new Error('Tu cuenta de Groq no tiene ningún modelo que vea imágenes (necesitas Llama-4 Scout/Maverick). Sube el texto como archivo .txt en su lugar.');
+      }
       // El modelo ya no existe en la cuenta -> buscar otro válido y reintentar una vez
       if (MODEL_GONE_RE.test(msg) && !retried) {
         resolveModel._cache = null;
@@ -4006,10 +4289,18 @@ document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.
     return { ok: true, reply: String(content || ''), actions: [], model_used: model };
   }
 
-  async function askAI(text) {
+  async function askAI(text, atts) {
     var key = getKey();
     pushHistory('user', text);
-    var payload = { system: buildSystemPrompt(), messages: history.slice(-8), model: getModel() };
+    var msgs = history.slice(-8);
+    // Imágenes adjuntas -> último mensaje multimodal (formato OpenAI/Groq)
+    var imgs = (atts || []).filter(function (a) { return a.kind === 'image' && a.dataUrl; });
+    if (imgs.length) {
+      var parts = [{ type: 'text', text: text }];
+      imgs.slice(0, 4).forEach(function (a) { parts.push({ type: 'image_url', image_url: { url: a.dataUrl } }); });
+      msgs = msgs.slice(0, -1).concat([{ role: 'user', content: parts }]);
+    }
+    var payload = { system: buildSystemPrompt(), messages: msgs, model: getModel() };
 
     // CON key: directo a Groq desde tu navegador (tu red llega a Groq; el
     // servidor puede estar en una red bloqueada por Cloudflare).
@@ -4104,8 +4395,9 @@ document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.
   }
 
   // ---------- runCommand con IA (override del original) ----------
-  async function aiRunCommand(text) {
-    if (!text || !text.trim() || busy) return;
+  async function aiRunCommand(text, atts) {
+    if ((!text || !text.trim()) && !(atts && atts.length)) return;
+    if (busy) return;
     busy = true;
     document.getElementById('transcript-section').classList.add('hidden');
     document.getElementById('suggestions-section').classList.add('hidden');
@@ -4113,7 +4405,7 @@ document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.
 
     try {
       showThinking();
-      var data = await askAI(text);
+      var data = await askAI(text, atts);
       var actions = (data.actions || []).slice(0, 1);
       if (!actions.length) {
         renderChat(data.reply || 'Listo.');
@@ -4165,6 +4457,8 @@ document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.
     }
   }
   window.runCommand = aiRunCommand;
+  window.askAI = askAI;               // usado por la pestaña bonü.com y otros módulos
+  window.isConfigured = isConfigured;
 
   // ---------- PWA: instalar la app en el celular ----------
   var deferredInstall = null; // evento de Chrome/Android "Instalar app"

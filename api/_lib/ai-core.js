@@ -130,13 +130,15 @@ function resolveProvider(req) {
 
 /** Llamada a API compatible con OpenAI (chat/completions). */
 async function callOpenAICompatible({ base, key, model, system, messages, maxTokens }) {
+  const clean = messages.map((m) => ({ role: m.role, content: m.content }));
+  const hasImages = messages.some((m) => m._images > 0);
   const body = {
     model: model || DEFAULT_MODEL,
-    messages: [{ role: 'system', content: system }, ...messages],
+    messages: [{ role: 'system', content: system }, ...clean],
     temperature: 0.7,
     max_tokens: maxTokens || 2048,
-    response_format: { type: 'json_object' },
   };
+  if (!hasImages) body.response_format = { type: 'json_object' }; // los modelos de visión responden texto libre
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 55000);
   try {
@@ -161,6 +163,9 @@ async function callOpenAICompatible({ base, key, model, system, messages, maxTok
   }
 }
 
+const VISION_MODELS = ['meta-llama/llama-4-scout-17b-16e-instruct', 'meta-llama/llama-4-maverick-17b-128e-instruct'];
+const VISION_ERR_RE = /image|vision|multimodal|does not support|not support|unsupported|image_url|content part/i;
+
 /** Llamada vía z-ai-web-dev-sdk (solo disponible en el sandbox de desarrollo). */
 async function callZai({ system, messages }) {
   let mod = null;
@@ -183,7 +188,12 @@ async function callZai({ system, messages }) {
   }
   const ZAI = mod.default || mod;
   const zai = await ZAI.create();
-  const zaiMessages = [{ role: 'assistant', content: system }, ...messages];
+  // El SDK z-ai no acepta contenido multimodal: convierte a solo texto
+  const textMessages = messages.map((m) => ({
+    role: m.role,
+    content: m._images > 0 ? (m._text + (m._text ? '\n' : '') + '[' + m._images + ' imagen(es) adjunta(s) que no puedo ver directamente]').slice(0, 6000) : (typeof m.content === 'string' ? m.content : m._text || ''),
+  }));
+  const zaiMessages = [{ role: 'assistant', content: system }, ...textMessages];
   const completion = await zai.chat.completions.create({
     messages: zaiMessages,
     thinking: { type: 'disabled' },
@@ -232,14 +242,28 @@ async function handleAIRequest(req, res, { zaiEnabled = false } = {}) {
   }
 
   const system = (body.system && String(body.system).slice(0, 12000)) || null;
-  let messages = Array.isArray(body.messages) ? body.messages : [];
-  messages = messages
-    .filter((m) => m && typeof m.content === 'string' && ['user', 'assistant'].includes(m.role))
-    .slice(-12)
-    .map((m) => ({ role: m.role, content: String(m.content).slice(0, 6000) }));
-  if (!messages.length || messages[messages.length - 1].role !== 'user') {
+  // Mensajes: acepta contenido string (texto) O array (multimodal con imágenes)
+  let rawMsgs = Array.isArray(body.messages) ? body.messages : [];
+  let messages = [];
+  rawMsgs.forEach((m) => {
+    if (!m || !['user', 'assistant'].includes(m.role)) return;
+    if (typeof m.content === 'string') {
+      messages.push({ role: m.role, content: String(m.content).slice(0, 6000), _images: 0, _text: String(m.content).slice(0, 6000) });
+    } else if (Array.isArray(m.content)) {
+      let text = '', images = 0;
+      m.content.forEach((p) => {
+        if (p && p.type === 'text' && typeof p.text === 'string') text += (text ? '\n' : '') + p.text;
+        else if (p && p.type === 'image_url' && p.image_url && typeof p.image_url.url === 'string') images++;
+      });
+      messages.push({ role: m.role, content: m.content, _images: images, _text: text.slice(0, 6000) });
+    }
+  });
+  messages = messages.slice(-12);
+  const last = messages[messages.length - 1];
+  if (!last || last.role !== 'user' || (last._images === 0 && !last._text && typeof last.content !== 'string')) {
     return jsonRes(res, 400, { ok: false, error: 'Falta el mensaje del usuario.' });
   }
+  const totalImages = messages.reduce((n, m) => n + (m._images || 0), 0);
 
   const provider = resolveProvider(req);
   if (!provider && zaiEnabled) {
@@ -281,8 +305,33 @@ async function handleAIRequest(req, res, { zaiEnabled = false } = {}) {
         maxTokens: body.max_tokens || 2048,
       });
     } catch (err) {
+      // Con imágenes: si el modelo no ve imágenes, probar los de visión (Llama-4)
+      if (totalImages > 0 && VISION_ERR_RE.test(err.message || '')) {
+        let visionOk = null;
+        for (const vm of VISION_MODELS) {
+          try {
+            text = await callOpenAICompatible({
+              base: provider.base,
+              key: provider.key,
+              model: vm,
+              system: system || DEFAULT_SYSTEM,
+              messages,
+              maxTokens: body.max_tokens || 2048,
+            });
+            visionOk = vm;
+            break;
+          } catch (e2) {
+            if (VISION_ERR_RE.test(e2.message || '') || MODEL_GONE_RE.test(e2.message || '')) continue;
+            throw e2;
+          }
+        }
+        if (!visionOk) {
+          return jsonRes(res, 422, { ok: false, error: 'Tu cuenta no tiene modelos que vean imágenes (Llama-4 Scout/Maverick). Envía el contenido como archivo .txt o pégalo como texto.' });
+        }
+        model = visionOk;
+      }
       // El modelo pedido ya no existe en esta cuenta -> buscar uno disponible y reintentar 1 vez.
-      if (MODEL_GONE_RE.test(err.message || '')) {
+      else if (MODEL_GONE_RE.test(err.message || '')) {
         model = await resolveAutoModel(provider.base, provider.key, DEFAULT_MODEL);
         text = await callOpenAICompatible({
           base: provider.base,
@@ -348,7 +397,7 @@ function readBody(req) {
     let data = '';
     req.on('data', (c) => {
       data += c;
-      if (data.length > 200000) { reject(new Error('Body too large')); req.destroy(); }
+      if (data.length > 4500000) { reject(new Error('Body too large')); req.destroy(); }
     });
     req.on('end', () => resolve(data));
     req.on('error', reject);
